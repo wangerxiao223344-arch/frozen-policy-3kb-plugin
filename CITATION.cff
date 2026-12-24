@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code or audit logs, please cite the Zenodo preprint below."
+type: software
+title: "Plug-and-Play 3.3 KB Continual Adaptation and Surgical Unlearning for Frozen Robot Policies"
+authors:
+  - family-names: "Ju"
+    given-names: "Minchen"
+    affiliation: "Independent Researcher"
+    email: "625280492@qq.com"
+doi: "10.5281/zenodo.25614311"
+repository-code: "https://github.com/wangerxiao223344-arch/frozen-policy-3kb-plugin"
+date-released: "2026-12-25"
+license: "MIT"
+url: "https://doi.org/10.5281/zenodo.25614311"

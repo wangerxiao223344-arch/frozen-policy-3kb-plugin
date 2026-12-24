@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store
+Thumbs.db
+venv*/
+.venv/
+*.onnx
+*.safetensors
+*.pt
+*.pth
