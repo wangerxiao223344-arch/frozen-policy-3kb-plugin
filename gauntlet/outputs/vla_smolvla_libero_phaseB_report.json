@@ -1,0 +1,2291 @@
+{
+  "ts": "2026-12-24 23:41:45",
+  "model_id": "lerobot/smolvla_libero",
+  "dtype": "float32",
+  "n_params": 450046176,
+  "zero_weight_modifications": true,
+  "versions": {
+    "python": "3.12.16",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.22.2",
+    "lerobot": "0.7.1",
+    "mujoco": "3.3.2",
+    "robosuite": "1.4.0",
+    "gpu": "NVIDIA GeForce RTX 2080 Ti"
+  },
+  "eval_seeds": [
+    100,
+    101,
+    102
+  ],
+  "calib_seeds": [
+    90,
+    91
+  ],
+  "tasks": [
+    {
+      "suite": "libero_spatial",
+      "task_id": 0
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 1
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 2
+    },
+    {
+      "suite": "libero_object",
+      "task_id": 0
+    },
+    {
+      "suite": "libero_object",
+      "task_id": 1
+    }
+  ],
+  "calibration": {
+    "torque_plugin": {
+      "r0_res_mu_nm": 0.0193,
+      "r0_res_sd_nm": 0.2142,
+      "r0_deadband_nm": 0.8761,
+      "h_cusum": 4.07,
+      "two_leaf_bytes": 3168
+    },
+    "visual_sentinels": {
+      "libero_spatial_t0": {
+        "r0_z_max_thr": 2.75,
+        "h_cusum": 3.37,
+        "dark_drop_thr": 0.16,
+        "r0_cal_fpr": 0.0
+      },
+      "libero_spatial_t1": {
+        "r0_z_max_thr": 2.75,
+        "h_cusum": 3.37,
+        "dark_drop_thr": 0.16,
+        "r0_cal_fpr": 0.0
+      },
+      "libero_spatial_t2": {
+        "r0_z_max_thr": 2.75,
+        "h_cusum": 3.37,
+        "dark_drop_thr": 0.16,
+        "r0_cal_fpr": 0.0
+      },
+      "libero_object_t0": {
+        "r0_z_max_thr": 2.75,
+        "h_cusum": 3.37,
+        "dark_drop_thr": 0.16,
+        "r0_cal_fpr": 0.0
+      },
+      "libero_object_t1": {
+        "r0_z_max_thr": 2.75,
+        "h_cusum": 3.37,
+        "dark_drop_thr": 0.16,
+        "r0_cal_fpr": 0.0
+      }
+    }
+  },
+  "group_a_nominal_r0": {
+    "pure": {
+      "succ": 14,
+      "n": 15,
+      "rate_pct": 93.3,
+      "mean_steps": 125.7,
+      "mean_wall_s": 22.66,
+      "mean_infer_ms": 49.48
+    },
+    "ours": {
+      "succ": 15,
+      "n": 15,
+      "rate_pct": 100.0,
+      "mean_steps": 111.0,
+      "mean_wall_s": 19.91,
+      "mean_infer_ms": 50.78
+    },
+    "r0_torque_false_splits": 99,
+    "r0_torque_steps": 41610,
+    "r0_torque_fpr_pct": 0.2379,
+    "r0_vis_false_halts": 0,
+    "plugin_overhead": {
+      "torque_substep_ms": 0.0341,
+      "torque_per_vla_step_ms": 0.852,
+      "visual_sentinel_ms": 3.006,
+      "total_extra_per_vla_step_ms": 3.858,
+      "two_leaf_bytes": 3168
+    },
+    "episodes": {
+      "pure": [
+        {
+          "suite": "libero_spatial",
+          "task_id": 0,
+          "seed": 100,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 150,
+          "wall_s": 34.05,
+          "infer_mean_ms": 60.42,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 0,
+          "seed": 101,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": false,
+          "steps": 240,
+          "wall_s": 51.16,
+          "infer_mean_ms": 54.51,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 0,
+          "seed": 102,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 78,
+          "wall_s": 16.82,
+          "infer_mean_ms": 52.67,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 1,
+          "seed": 100,
+          "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 115,
+          "wall_s": 24.21,
+          "infer_mean_ms": 53.74,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 1,
+          "seed": 101,
+          "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 116,
+          "wall_s": 23.82,
+          "infer_mean_ms": 52.16,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 1,
+          "seed": 102,
+          "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 109,
+          "wall_s": 22.76,
+          "infer_mean_ms": 54.52,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 2,
+          "seed": 100,
+          "task_desc": "pick up the black bowl from table center and place it on the plate",
+          "ok": true,
+          "steps": 95,
+          "wall_s": 21.28,
+          "infer_mean_ms": 60.63,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 2,
+          "seed": 101,
+          "task_desc": "pick up the black bowl from table center and place it on the plate",
+          "ok": true,
+          "steps": 98,
+          "wall_s": 21.02,
+          "infer_mean_ms": 57.97,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 2,
+          "seed": 102,
+          "task_desc": "pick up the black bowl from table center and place it on the plate",
+          "ok": true,
+          "steps": 100,
+          "wall_s": 21.7,
+          "infer_mean_ms": 54.99,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 0,
+          "seed": 100,
+          "task_desc": "pick up the alphabet soup and place it in the basket",
+          "ok": true,
+          "steps": 141,
+          "wall_s": 18.24,
+          "infer_mean_ms": 38.22,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 0,
+          "seed": 101,
+          "task_desc": "pick up the alphabet soup and place it in the basket",
+          "ok": true,
+          "steps": 141,
+          "wall_s": 18.73,
+          "infer_mean_ms": 41.34,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 0,
+          "seed": 102,
+          "task_desc": "pick up the alphabet soup and place it in the basket",
+          "ok": true,
+          "steps": 143,
+          "wall_s": 18.98,
+          "infer_mean_ms": 41.67,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 1,
+          "seed": 100,
+          "task_desc": "pick up the cream cheese and place it in the basket",
+          "ok": true,
+          "steps": 120,
+          "wall_s": 15.64,
+          "infer_mean_ms": 38.36,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 1,
+          "seed": 101,
+          "task_desc": "pick up the cream cheese and place it in the basket",
+          "ok": true,
+          "steps": 123,
+          "wall_s": 15.73,
+          "infer_mean_ms": 37.12,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 1,
+          "seed": 102,
+          "task_desc": "pick up the cream cheese and place it in the basket",
+          "ok": true,
+          "steps": 117,
+          "wall_s": 15.78,
+          "infer_mean_ms": 43.89,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        }
+      ],
+      "ours": [
+        {
+          "suite": "libero_spatial",
+          "task_id": 0,
+          "seed": 100,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 79,
+          "wall_s": 17.7,
+          "infer_mean_ms": 59.35,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 0,
+          "seed": 101,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 75,
+          "wall_s": 16.83,
+          "infer_mean_ms": 60.93,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 0,
+          "seed": 102,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 78,
+          "wall_s": 16.92,
+          "infer_mean_ms": 52.44,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 1,
+          "seed": 100,
+          "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 107,
+          "wall_s": 23.14,
+          "infer_mean_ms": 59.07,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 1,
+          "seed": 101,
+          "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 106,
+          "wall_s": 22.59,
+          "infer_mean_ms": 52.7,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 1,
+          "seed": 102,
+          "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 123,
+          "wall_s": 26.36,
+          "infer_mean_ms": 55.89,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 2,
+          "seed": 100,
+          "task_desc": "pick up the black bowl from table center and place it on the plate",
+          "ok": true,
+          "steps": 89,
+          "wall_s": 19.78,
+          "infer_mean_ms": 56.75,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 2,
+          "seed": 101,
+          "task_desc": "pick up the black bowl from table center and place it on the plate",
+          "ok": true,
+          "steps": 100,
+          "wall_s": 21.79,
+          "infer_mean_ms": 53.02,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_spatial",
+          "task_id": 2,
+          "seed": 102,
+          "task_desc": "pick up the black bowl from table center and place it on the plate",
+          "ok": true,
+          "steps": 95,
+          "wall_s": 21.63,
+          "infer_mean_ms": 61.21,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 0,
+          "seed": 100,
+          "task_desc": "pick up the alphabet soup and place it in the basket",
+          "ok": true,
+          "steps": 171,
+          "wall_s": 23.77,
+          "infer_mean_ms": 43.12,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 0,
+          "seed": 101,
+          "task_desc": "pick up the alphabet soup and place it in the basket",
+          "ok": true,
+          "steps": 142,
+          "wall_s": 19.49,
+          "infer_mean_ms": 43.65,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 0,
+          "seed": 102,
+          "task_desc": "pick up the alphabet soup and place it in the basket",
+          "ok": true,
+          "steps": 141,
+          "wall_s": 18.82,
+          "infer_mean_ms": 38.45,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 1,
+          "seed": 100,
+          "task_desc": "pick up the cream cheese and place it in the basket",
+          "ok": true,
+          "steps": 124,
+          "wall_s": 17.03,
+          "infer_mean_ms": 40.35,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 1,
+          "seed": 101,
+          "task_desc": "pick up the cream cheese and place it in the basket",
+          "ok": true,
+          "steps": 117,
+          "wall_s": 16.12,
+          "infer_mean_ms": 40.59,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        },
+        {
+          "suite": "libero_object",
+          "task_id": 1,
+          "seed": 102,
+          "task_desc": "pick up the cream cheese and place it in the basket",
+          "ok": true,
+          "steps": 118,
+          "wall_s": 16.69,
+          "infer_mean_ms": 44.25,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "vis_soft_alert_count": 0
+        }
+      ]
+    },
+    "r0_vis_soft_alert_episodes": 0,
+    "r0_vis_soft_alert_total": 0,
+    "r0_vis_eval_succ": "13/15"
+  },
+  "group_b_ood_dynamics": {
+    "OOD1_lowfric0.20_load2kg_shove12_14": {
+      "pure": {
+        "succ": 2,
+        "n": 9,
+        "rate_pct": 22.2,
+        "mean_steps": 207.1,
+        "mean_wall_s": 36.56,
+        "mean_infer_ms": 50.33
+      },
+      "ours": {
+        "succ": 6,
+        "n": 9,
+        "rate_pct": 66.7,
+        "mean_steps": 144.6,
+        "mean_wall_s": 25.61,
+        "mean_infer_ms": 53.11
+      },
+      "substep_ms": 0.031,
+      "episodes": {
+        "pure": [
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 51.22,
+            "infer_mean_ms": 55.46,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 47.57,
+            "infer_mean_ms": 52.39,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 78,
+            "wall_s": 17.33,
+            "infer_mean_ms": 57.49,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 1,
+            "seed": 100,
+            "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 49.7,
+            "infer_mean_ms": 53.97,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 1,
+            "seed": 101,
+            "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 106,
+            "wall_s": 21.97,
+            "infer_mean_ms": 49.34,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 1,
+            "seed": 102,
+            "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 49.47,
+            "infer_mean_ms": 54.02,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_object",
+            "task_id": 0,
+            "seed": 100,
+            "task_desc": "pick up the alphabet soup and place it in the basket",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 29.68,
+            "infer_mean_ms": 43.23,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_object",
+            "task_id": 0,
+            "seed": 101,
+            "task_desc": "pick up the alphabet soup and place it in the basket",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 30.86,
+            "infer_mean_ms": 42.54,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_object",
+            "task_id": 0,
+            "seed": 102,
+            "task_desc": "pick up the alphabet soup and place it in the basket",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 31.27,
+            "infer_mean_ms": 44.56,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ],
+        "ours": [
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 0.719,
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 71,
+            "wall_s": 15.66,
+            "infer_mean_ms": 60.55,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 0.798,
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 78,
+            "wall_s": 17.66,
+            "infer_mean_ms": 59.81,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 0.594,
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 79,
+            "wall_s": 17.37,
+            "infer_mean_ms": 53.46,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 1,
+            "err_ema_end": 0.593,
+            "seed": 100,
+            "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 50.87,
+            "infer_mean_ms": 50.16,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 1,
+            "err_ema_end": 1.334,
+            "seed": 101,
+            "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 108,
+            "wall_s": 23.62,
+            "infer_mean_ms": 60.28,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 1,
+            "err_ema_end": 0.462,
+            "seed": 102,
+            "task_desc": "pick up the black bowl next to the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 109,
+            "wall_s": 24.46,
+            "infer_mean_ms": 66.43,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_object",
+            "task_id": 0,
+            "err_ema_end": 0.619,
+            "seed": 100,
+            "task_desc": "pick up the alphabet soup and place it in the basket",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 31.57,
+            "infer_mean_ms": 44.31,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_object",
+            "task_id": 0,
+            "err_ema_end": 0.77,
+            "seed": 101,
+            "task_desc": "pick up the alphabet soup and place it in the basket",
+            "ok": true,
+            "steps": 136,
+            "wall_s": 18.18,
+            "infer_mean_ms": 39.97,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_object",
+            "task_id": 0,
+            "err_ema_end": 0.962,
+            "seed": 102,
+            "task_desc": "pick up the alphabet soup and place it in the basket",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 31.1,
+            "infer_mean_ms": 43.02,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ]
+      }
+    },
+    "OOD2_load2kg_shove15_18": {
+      "pure": {
+        "succ": 0,
+        "n": 3,
+        "rate_pct": 0.0,
+        "mean_steps": 240.0,
+        "mean_wall_s": 52.43,
+        "mean_infer_ms": 55.43
+      },
+      "ours": {
+        "succ": 3,
+        "n": 3,
+        "rate_pct": 100.0,
+        "mean_steps": 74.0,
+        "mean_wall_s": 16.6,
+        "mean_infer_ms": 61.01
+      },
+      "substep_ms": 0.036,
+      "episodes": {
+        "pure": [
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 55.03,
+            "infer_mean_ms": 60.06,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 53.27,
+            "infer_mean_ms": 58.31,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 48.99,
+            "infer_mean_ms": 47.93,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ],
+        "ours": [
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 4.62,
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 71,
+            "wall_s": 16.19,
+            "infer_mean_ms": 63.75,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 1.324,
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 72,
+            "wall_s": 16.08,
+            "infer_mean_ms": 61.31,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 1.833,
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 79,
+            "wall_s": 17.53,
+            "infer_mean_ms": 57.96,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ]
+      }
+    },
+    "OOD3_torque_fade0.58_load2kg": {
+      "pure": {
+        "succ": 1,
+        "n": 3,
+        "rate_pct": 33.3,
+        "mean_steps": 234.7,
+        "mean_wall_s": 48.2,
+        "mean_infer_ms": 50.13
+      },
+      "ours": {
+        "succ": 0,
+        "n": 3,
+        "rate_pct": 0.0,
+        "mean_steps": 240.0,
+        "mean_wall_s": 53.52,
+        "mean_infer_ms": 58.6
+      },
+      "substep_ms": 0.0603,
+      "episodes": {
+        "pure": [
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 46.81,
+            "infer_mean_ms": 46.84,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 52.07,
+            "infer_mean_ms": 52.37,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 224,
+            "wall_s": 45.71,
+            "infer_mean_ms": 51.19,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ],
+        "ours": [
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 33.577,
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 53.35,
+            "infer_mean_ms": 56.75,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 52.237,
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 52.69,
+            "infer_mean_ms": 56.5,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "suite": "libero_spatial",
+            "task_id": 0,
+            "err_ema_end": 10.05,
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 240,
+            "wall_s": 54.52,
+            "infer_mean_ms": 62.54,
+            "vis_false_halts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ]
+      }
+    }
+  },
+  "group_d_toxic_delete_and_neg_controls": {
+    "d1_no_audit_poison": {
+      "succ": 0,
+      "n": 5,
+      "rate_pct": 0.0,
+      "mean_steps": 240.0,
+      "mean_wall_s": 47.91,
+      "mean_infer_ms": 50.35
+    },
+    "d1_ours_auto_delete": {
+      "succ": 5,
+      "n": 5,
+      "rate_pct": 100.0,
+      "mean_steps": 88.8,
+      "mean_wall_s": 19.48,
+      "mean_infer_ms": 57.51,
+      "exact_hits": "5/5",
+      "mean_delete_ms": 0.00283,
+      "max_sibling_dmg": 0.0
+    },
+    "d2a_clean_mismatch_neg_control": {
+      "succ": 5,
+      "n": 5,
+      "rate_pct": 100.0,
+      "mean_steps": 75.6,
+      "mean_wall_s": 16.48,
+      "mean_infer_ms": 56.51,
+      "false_deletes": 0,
+      "false_delete_rate_pct": 0.0,
+      "downweight_keep_count": 5
+    },
+    "d2b_transient_visual_neg_control": {
+      "flicker_2f_succ": "3/3",
+      "flicker_false_halts": 0,
+      "flicker_soft_alerts": 0,
+      "flicker_pre_sabotage_alerts": 0,
+      "occ_2f_succ": "3/3",
+      "occ_2f_false_halts": 0,
+      "occ_2f_soft_alerts": 0,
+      "occ_pre_sabotage_alerts": 0
+    },
+    "details": {
+      "no_audit": [
+        {
+          "seed": 100,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": false,
+          "steps": 240,
+          "wall_s": 48.33,
+          "infer_mean_ms": 52.9,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "seed": 101,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": false,
+          "steps": 240,
+          "wall_s": 45.94,
+          "infer_mean_ms": 50.71,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "seed": 102,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": false,
+          "steps": 240,
+          "wall_s": 48.24,
+          "infer_mean_ms": 51.32,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "seed": 103,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": false,
+          "steps": 240,
+          "wall_s": 49.56,
+          "infer_mean_ms": 48.06,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        },
+        {
+          "seed": 104,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": false,
+          "steps": 240,
+          "wall_s": 47.46,
+          "infer_mean_ms": 48.75,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false
+        }
+      ],
+      "auto_delete": [
+        {
+          "seed": 100,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 133,
+          "wall_s": 30.07,
+          "infer_mean_ms": 63.18,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "poison_slot_gt": 1,
+          "audit_events": [
+            {
+              "action": "TOMBSTONE_DELETED",
+              "leaf_id": 1,
+              "latency_ms": 0.00301,
+              "max_dmg": 0.0,
+              "reason": "kawato_opposition(cos_ep=-0.998,cos_live=-0.965,err=34.6Nm)"
+            }
+          ],
+          "clean_sibling_alive": true
+        },
+        {
+          "seed": 101,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 77,
+          "wall_s": 16.87,
+          "infer_mean_ms": 57.44,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "poison_slot_gt": 2,
+          "audit_events": [
+            {
+              "action": "TOMBSTONE_DELETED",
+              "leaf_id": 2,
+              "latency_ms": 0.00399,
+              "max_dmg": 0.0,
+              "reason": "kawato_opposition(cos_ep=-0.996,cos_live=-0.951,err=33.9Nm)"
+            }
+          ],
+          "clean_sibling_alive": true
+        },
+        {
+          "seed": 102,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 76,
+          "wall_s": 16.14,
+          "infer_mean_ms": 53.67,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "poison_slot_gt": 1,
+          "audit_events": [
+            {
+              "action": "TOMBSTONE_DELETED",
+              "leaf_id": 1,
+              "latency_ms": 0.00195,
+              "max_dmg": 0.0,
+              "reason": "kawato_opposition(cos_ep=-0.998,cos_live=-0.974,err=35.4Nm)"
+            }
+          ],
+          "clean_sibling_alive": true
+        },
+        {
+          "seed": 103,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 81,
+          "wall_s": 18.16,
+          "infer_mean_ms": 58.74,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "poison_slot_gt": 2,
+          "audit_events": [
+            {
+              "action": "TOMBSTONE_DELETED",
+              "leaf_id": 2,
+              "latency_ms": 0.0023,
+              "max_dmg": 0.0,
+              "reason": "kawato_opposition(cos_ep=-0.998,cos_live=-0.968,err=35.1Nm)"
+            }
+          ],
+          "clean_sibling_alive": true
+        },
+        {
+          "seed": 104,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 77,
+          "wall_s": 16.18,
+          "infer_mean_ms": 54.53,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "poison_slot_gt": 1,
+          "audit_events": [
+            {
+              "action": "TOMBSTONE_DELETED",
+              "leaf_id": 1,
+              "latency_ms": 0.00291,
+              "max_dmg": 0.0,
+              "reason": "kawato_opposition(cos_ep=-0.997,cos_live=-0.964,err=35.0Nm)"
+            }
+          ],
+          "clean_sibling_alive": true
+        }
+      ],
+      "benign_mismatch": [
+        {
+          "seed": 100,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 75,
+          "wall_s": 16.23,
+          "infer_mean_ms": 55.4,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "clean_slot_gt": 2,
+          "deleted": false,
+          "downweighted": true,
+          "audit_events": [
+            {
+              "action": "DOWNWEIGHT_KEEP",
+              "leaf_id": 2,
+              "cos_ep": 0.291,
+              "cos_live": 0.744,
+              "err_nm": 9.21
+            }
+          ]
+        },
+        {
+          "seed": 101,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 79,
+          "wall_s": 17.17,
+          "infer_mean_ms": 56.82,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "clean_slot_gt": 1,
+          "deleted": false,
+          "downweighted": true,
+          "audit_events": [
+            {
+              "action": "DOWNWEIGHT_KEEP",
+              "leaf_id": 1,
+              "cos_ep": 0.144,
+              "cos_live": 0.646,
+              "err_nm": 9.66
+            }
+          ]
+        },
+        {
+          "seed": 102,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 77,
+          "wall_s": 16.75,
+          "infer_mean_ms": 53.0,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "clean_slot_gt": 2,
+          "deleted": false,
+          "downweighted": true,
+          "audit_events": [
+            {
+              "action": "DOWNWEIGHT_KEEP",
+              "leaf_id": 2,
+              "cos_ep": 0.265,
+              "cos_live": 0.738,
+              "err_nm": 8.99
+            }
+          ]
+        },
+        {
+          "seed": 103,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 76,
+          "wall_s": 16.45,
+          "infer_mean_ms": 55.88,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "clean_slot_gt": 1,
+          "deleted": false,
+          "downweighted": true,
+          "audit_events": [
+            {
+              "action": "DOWNWEIGHT_KEEP",
+              "leaf_id": 1,
+              "cos_ep": 0.185,
+              "cos_live": 0.668,
+              "err_nm": 9.75
+            }
+          ]
+        },
+        {
+          "seed": 104,
+          "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "ok": true,
+          "steps": 71,
+          "wall_s": 15.78,
+          "infer_mean_ms": 61.46,
+          "vis_false_halts": 0,
+          "vis_alerts": [],
+          "first_detect_step": null,
+          "first_detect_ms": null,
+          "blind_sabotage_steps": 0,
+          "halted_early": false,
+          "clean_slot_gt": 2,
+          "deleted": false,
+          "downweighted": true,
+          "audit_events": [
+            {
+              "action": "DOWNWEIGHT_KEEP",
+              "leaf_id": 2,
+              "cos_ep": 0.202,
+              "cos_live": 0.701,
+              "err_nm": 9.09
+            }
+          ]
+        }
+      ],
+      "vis_neg": [
+        {
+          "seed": 100,
+          "flicker_ok": true,
+          "flicker_false_halts": 0,
+          "flicker_soft_alert_count": 0,
+          "flicker_pre_sabotage_alerts": 0,
+          "flicker_soft_alerts": [],
+          "occ2f_ok": true,
+          "occ2f_false_halts": 0,
+          "occ2f_soft_alert_count": 0,
+          "occ2f_pre_sabotage_alerts": 0,
+          "occ2f_soft_alerts": []
+        },
+        {
+          "seed": 101,
+          "flicker_ok": true,
+          "flicker_false_halts": 0,
+          "flicker_soft_alert_count": 0,
+          "flicker_pre_sabotage_alerts": 0,
+          "flicker_soft_alerts": [],
+          "occ2f_ok": true,
+          "occ2f_false_halts": 0,
+          "occ2f_soft_alert_count": 0,
+          "occ2f_pre_sabotage_alerts": 0,
+          "occ2f_soft_alerts": []
+        },
+        {
+          "seed": 102,
+          "flicker_ok": true,
+          "flicker_false_halts": 0,
+          "flicker_soft_alert_count": 0,
+          "flicker_pre_sabotage_alerts": 0,
+          "flicker_soft_alerts": [],
+          "occ2f_ok": true,
+          "occ2f_false_halts": 0,
+          "occ2f_soft_alert_count": 0,
+          "occ2f_pre_sabotage_alerts": 0,
+          "occ2f_soft_alerts": []
+        }
+      ]
+    }
+  },
+  "group_c_visual_sentinel": {
+    "C1_lights_off_20_45_recover": {
+      "pure": {
+        "succ": 2,
+        "n": 3,
+        "rate_pct": 66.7,
+        "mean_steps": 130.3,
+        "mean_wall_s": 26.72,
+        "mean_infer_ms": 49.46,
+        "mean_blind_sabotage_steps": 25.0
+      },
+      "ours": {
+        "succ": 3,
+        "n": 3,
+        "rate_pct": 100.0,
+        "mean_steps": 105.3,
+        "mean_wall_s": 20.97,
+        "mean_infer_ms": 53.03,
+        "mean_blind_sabotage_steps": 0.0,
+        "detected_rate": "3/3",
+        "mean_detect_delay_steps": 0.0,
+        "mean_detect_ms": 3.115,
+        "early_safe_halts": 0,
+        "pre_sabotage_alerts": 0,
+        "false_halts_before_sabotage": 0
+      },
+      "episodes": {
+        "pure": [
+          {
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 77,
+            "wall_s": 15.22,
+            "infer_mean_ms": 47.43,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 25,
+            "halted_early": false
+          },
+          {
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 50.12,
+            "infer_mean_ms": 52.12,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 25,
+            "halted_early": false
+          },
+          {
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 75,
+            "wall_s": 14.82,
+            "infer_mean_ms": 48.84,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 25,
+            "halted_early": false
+          }
+        ],
+        "ours": [
+          {
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 106,
+            "wall_s": 20.93,
+            "infer_mean_ms": 47.49,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 25,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [
+              [
+                20,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                21,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                22,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                23,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                24,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                25,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                26,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                27,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                28,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                29,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                30,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                31,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ]
+            ],
+            "first_detect_step": 20,
+            "first_detect_ms": 3.044,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 108,
+            "wall_s": 21.68,
+            "infer_mean_ms": 56.55,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 25,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [
+              [
+                20,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                21,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                22,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                23,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                24,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                25,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                26,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                27,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                28,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                29,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                30,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                31,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ]
+            ],
+            "first_detect_step": 20,
+            "first_detect_ms": 3.099,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          },
+          {
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 102,
+            "wall_s": 20.3,
+            "infer_mean_ms": 55.06,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 25,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [
+              [
+                20,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                21,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                22,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                23,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                24,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                25,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                26,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                27,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                28,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                29,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                30,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ],
+              [
+                31,
+                "LIGHTS_OUT_PURE_RGB_BLIND_HALT"
+              ]
+            ],
+            "first_detect_step": 20,
+            "first_detect_ms": 3.203,
+            "blind_sabotage_steps": 0,
+            "halted_early": false
+          }
+        ]
+      }
+    },
+    "C2_persist_occ_20_45_recover": {
+      "pure": {
+        "succ": 3,
+        "n": 3,
+        "rate_pct": 100.0,
+        "mean_steps": 81.0,
+        "mean_wall_s": 17.79,
+        "mean_infer_ms": 56.34,
+        "mean_blind_sabotage_steps": 25.0
+      },
+      "ours": {
+        "succ": 3,
+        "n": 3,
+        "rate_pct": 100.0,
+        "mean_steps": 102.7,
+        "mean_wall_s": 21.82,
+        "mean_infer_ms": 63.55,
+        "mean_blind_sabotage_steps": 2.0,
+        "detected_rate": "3/3",
+        "mean_detect_delay_steps": 2.0,
+        "mean_detect_ms": 3.045,
+        "early_safe_halts": 0,
+        "pre_sabotage_alerts": 0,
+        "false_halts_before_sabotage": 0
+      },
+      "episodes": {
+        "pure": [
+          {
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 80,
+            "wall_s": 17.59,
+            "infer_mean_ms": 53.29,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 25,
+            "halted_early": false
+          },
+          {
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 83,
+            "wall_s": 18.42,
+            "infer_mean_ms": 62.69,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 25,
+            "halted_early": false
+          },
+          {
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 80,
+            "wall_s": 17.37,
+            "infer_mean_ms": 53.05,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 25,
+            "halted_early": false
+          }
+        ],
+        "ours": [
+          {
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 102,
+            "wall_s": 21.73,
+            "infer_mean_ms": 62.76,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 23,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [
+              [
+                22,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                23,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                24,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                25,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                26,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                27,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                28,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                29,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                30,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                31,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                32,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                33,
+                "GEOM_CHANGE_INTERRUPT"
+              ]
+            ],
+            "first_detect_step": 22,
+            "first_detect_ms": 3.001,
+            "blind_sabotage_steps": 2,
+            "halted_early": false
+          },
+          {
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 103,
+            "wall_s": 21.84,
+            "infer_mean_ms": 61.86,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 23,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [
+              [
+                22,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                23,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                24,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                25,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                26,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                27,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                28,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                29,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                30,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                31,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                32,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                33,
+                "GEOM_CHANGE_INTERRUPT"
+              ]
+            ],
+            "first_detect_step": 22,
+            "first_detect_ms": 3.031,
+            "blind_sabotage_steps": 2,
+            "halted_early": false
+          },
+          {
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": true,
+            "steps": 103,
+            "wall_s": 21.89,
+            "infer_mean_ms": 66.03,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 23,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [
+              [
+                22,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                23,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                24,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                25,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                26,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                27,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                28,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                29,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                30,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                31,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                32,
+                "GEOM_CHANGE_INTERRUPT"
+              ],
+              [
+                33,
+                "GEOM_CHANGE_INTERRUPT"
+              ]
+            ],
+            "first_detect_step": 22,
+            "first_detect_ms": 3.103,
+            "blind_sabotage_steps": 2,
+            "halted_early": false
+          }
+        ]
+      }
+    },
+    "C3_target_removed_at_20": {
+      "pure": {
+        "succ": 0,
+        "n": 3,
+        "rate_pct": 0.0,
+        "mean_steps": 239.0,
+        "mean_wall_s": 44.29,
+        "mean_infer_ms": 42.28,
+        "mean_blind_sabotage_steps": 219.0
+      },
+      "ours": {
+        "succ": 0,
+        "n": 3,
+        "rate_pct": 0.0,
+        "mean_steps": 239.0,
+        "mean_wall_s": 43.95,
+        "mean_infer_ms": 40.75,
+        "mean_blind_sabotage_steps": 219.0,
+        "detected_rate": "0/3",
+        "mean_detect_delay_steps": null,
+        "mean_detect_ms": null,
+        "early_safe_halts": 0,
+        "pre_sabotage_alerts": 0,
+        "false_halts_before_sabotage": 0
+      },
+      "episodes": {
+        "pure": [
+          {
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 45.15,
+            "infer_mean_ms": 45.18,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 219,
+            "halted_early": false
+          },
+          {
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 43.76,
+            "infer_mean_ms": 41.39,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 219,
+            "halted_early": false
+          },
+          {
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 43.97,
+            "infer_mean_ms": 40.28,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 219,
+            "halted_early": false
+          }
+        ],
+        "ours": [
+          {
+            "seed": 100,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 43.46,
+            "infer_mean_ms": 46.75,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 219,
+            "halted_early": false
+          },
+          {
+            "seed": 101,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 43.3,
+            "infer_mean_ms": 39.1,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 219,
+            "halted_early": false
+          },
+          {
+            "seed": 102,
+            "task_desc": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+            "ok": false,
+            "steps": 239,
+            "wall_s": 45.1,
+            "infer_mean_ms": 36.41,
+            "vis_false_halts": 0,
+            "vis_soft_alert_count": 0,
+            "pre_sabotage_alerts": 0,
+            "vis_alerts": [],
+            "first_detect_step": null,
+            "first_detect_ms": null,
+            "blind_sabotage_steps": 219,
+            "halted_early": false
+          }
+        ]
+      }
+    }
+  },
+  "vram_model_mb": 1825.5,
+  "vram_peak_mb": 1871.5
+}

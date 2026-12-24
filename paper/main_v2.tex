@@ -1,0 +1,289 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figs/}}
+
+\title{Plug-and-Play 3.3\,KB Continual Adaptation and\\Surgical Unlearning for Frozen Robot Policies}
+
+\author{Minchen Ju\\{\normalsize Independent Researcher}%
+\thanks{Email: \texttt{625280492@qq.com}. Preprint v2 (v1 archived with 60\,s video at \url{https://doi.org/10.5281/zenodo.25614311}; latest version: \url{https://doi.org/10.5281/zenodo.25614310}). Code and locked JSON audit logs: \url{https://github.com/wangerxiao223344-arch/frozen-policy-3kb-plugin}. Zero pretrained policy weights are modified.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Frozen pretrained robot policies---ranging from reinforcement-learning (RL) locomotion controllers to open-source Vision-Language-Action (VLA) models---excel in nominal operating regimes yet degrade sharply under unmodeled payloads, asymmetric actuator fade, low friction, impulsive shoves, or corrupted adaptation memory. Online fine-tuning of the backbone risks catastrophic forgetting, adds VRAM overhead, and lacks verifiable surgical rollback when poisoned entries enter memory. We introduce a policy-agnostic, zero-gradient \emph{external continual adaptation and surgical unlearning plugin} requiring \emph{zero weight modifications}, \emph{zero \texttt{task\_id} labels}, and \emph{zero replay buffers}. In its packed \texttt{fp32} deployment layout, each factor set consumes $4 \times 824\,\mathrm{B} = 3{,}296\,\mathrm{B}$ ($3.22\,\mathrm{KiB}$) for quadruped and humanoid leg groups ($3{,}168\,\mathrm{B} = 3.09\,\mathrm{KiB}$ for two $11{\to}7$ manipulator leaves in \texttt{float64}). Our architecture couples three primitives: (1) a dual-timescale parallel residual module (\textsc{SpinalReflex}\,$\parallel$\,\textsc{FactorArchive}) blended via Schmitt hysteresis; (2) a contact-gated, gait-phase AR(1) pre-whitened GLRT under data-independent Monte Carlo Bonferroni bounds ($K{=}40$, $\alpha{\le}0.05$) with an $R_0$-calibrated acute impulse-derivative recovery gate; and (3) an autonomous Kawato feedback-opposition self-auditor that separates severely opposing poisoned slots (\textsc{TombstoneDeleted}, ${<}0.04\,\mathrm{ms}$, $0.0$ sibling damage) from benign regime-mismatched legal factors (\textsc{DownweightKeep}, $0\%$ false deletion). Across five benchmarks spanning a 3-DoF coupled arm (\texttt{Arm3}), contact tabletop pusher (\texttt{Tabletop}), frozen \texttt{Unitree Go2} PPO ONNX, 29-DoF \texttt{Unitree G1} PPO ONNX (audited under state-preserving \texttt{mj\_set\_const\_safe()} enforcing $\Delta q_{\mathrm{pos}} {=} 0.0$), and frozen 450M-parameter \texttt{lerobot/smolvla\_libero} on \texttt{LIBERO}, the unmodified paradigm achieves zero-forgetting switching (\texttt{Arm3} return $0.022/0.035$ vs.\ \texttt{FF-RLS} $0.958/1.121$), \texttt{Tabletop} obstacle passage ($10/10$), \texttt{Go2} $S_3$ shove suppression ($0\%/0\%/3.3\%$ vs.\ raw $0\%/43.3\%/93.3\%$), \texttt{G1} 6-segment switching ($8/8$ vs.\ \texttt{FF-RLS} $0/8$, simplified \texttt{RoboAda}-style $0/8$, \texttt{IMM-4} $5/8$) and obstacle avoidance ($29/30$ vs.\ raw $0/30$), \texttt{G1} toxic-factor deletion ($10/10$, $0/30$ false deletes across clean and cross-regime negative controls), and zero-weight-modification defense of frozen \texttt{SmolVLA} (\texttt{OOD1}: $2/9{\to}6/9$, \texttt{OOD2}: $0/3{\to}3/3$, poison recovery $0/5{\to}5/5$ in $0.00283\,\mathrm{ms}$, benign-mismatch $0/5$ false deletes).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Continual learning, adaptive control, robotic unlearning, legged locomotion, vision-language-action models.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Real-world deployment of embodied systems increasingly relies on \emph{frozen pretrained policies}, including exported RL locomotion policies for quadrupeds and humanoids (e.g., \texttt{Unitree Go2}, \texttt{Unitree G1}) and end-to-end Vision-Language-Action (VLA) foundation models such as $\pi_{0.5}$~\cite{pi2025pi05} and \texttt{SmolVLA}~\cite{shukor2025smolvla}. In operation, frozen policies repeatedly fail under four conditions that cannot be safely handled by static weights alone:
+\begin{enumerate}
+  \item \emph{Unmodeled compound shifts:} Simultaneous payloads, asymmetric motor fade, and slippery surfaces push closed-loop dynamics far outside the training distribution.
+  \item \emph{Catastrophic forgetting in naive adapters:} Exponentially forgetting estimators (e.g., \texttt{FF-RLS}) track abrupt shifts yet overwrite nominal and previously encountered regimes.
+  \item \emph{Impulsive shoves causing spurious splits:} Brief external pushes generate large instantaneous torque residuals that confuse threshold detectors into polluting the factor archive.
+  \item \emph{Corrupted adaptation memory:} When a sign-inverted or corrupted factor is recalled without oracle labels, conventional adapters lack an autonomous surgical deletion mechanism that leaves healthy sibling slots untouched and avoids deleting merely mismatched legal factors.
+\end{enumerate}
+
+Rather than training a larger monolithic world model~\cite{assran2025vjepa2} or fine-tuning VLA backbones at runtime, we ask whether a \emph{single $\sim$3.3\,KB zero-gradient wrapper} sitting outside arbitrary frozen policies can provide sub-second shock absorption, zero-forgetting continual switching, shove-resistant fault detection, and autonomous surgical unlearning.
+
+\textbf{Contributions.}
+\begin{enumerate}
+  \item \emph{Unified $\sim$3.3\,KB Zero-Gradient Plugin (\textsc{SpinalReflex}\,$\parallel$\,\textsc{FactorArchive}):} Transfers without retraining, \texttt{task\_id} labels, or replay buffers across a 3-DoF arm, tabletop contact pusher, quadruped (\texttt{Go2}), 29-DoF humanoid (\texttt{G1}), and frozen 450M-parameter VLA (\texttt{lerobot/smolvla\_libero}).
+  \item \emph{Gait-Phase AR(1) Pre-Whitened GLRT with Acute Impulse Gating:} Exploits contact/velocity binning, causal AR(1) whitening, and data-independent Monte Carlo Bonferroni thresholds ($K{=}40$, $\alpha{\le}0.05$, $h_{\mathrm{fast}}{=}9.30$), cutting \texttt{Go2} $35\,\mathrm{N}$ shove false splits from $93.3\%$ to $3.3\%$ and \texttt{G1} $60\,\mathrm{N}$ ($5\%$ rate) false splits from $33.3\%$ to $6.7\%$ while preserving $100\%$ detection on sustained $\pm15\%$ faults.
+  \item \emph{Autonomous Kawato Feedback-Opposition Self-Auditor:} Removes opaque poisoned slots in $0.0028$--$0.032\,\mathrm{ms}$ with $0.0$ sibling damage (no \texttt{bad\_id} oracle), recovering \texttt{G1} survival ($0/10{\to}8/10$; $10/10$ with causal reflex gating) and \texttt{SmolVLA} success ($0/5{\to}5/5$), while keeping $0/30$ false deletes on \texttt{G1} clean/cross-regime controls and $0/5$ on \texttt{LIBERO}.
+  \item \emph{MuJoCo 4.2 State-Preservation Fix:} We disclose and eliminate a silent teleportation defect in \texttt{MuJoCo~4.2}~\cite{todorov2012mujoco} where \texttt{mj\_setConst(model, data)} resets \texttt{data.qpos} to \texttt{qpos0} (up to $1.6062\,\mathrm{m}$ on \texttt{Go2}); every benchmark enforces hard assertions $\Delta q_{\mathrm{pos}}{=}0.0$ and $\Delta q_{\mathrm{vel}}{=}0.0$.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_arch.pdf}
+  \caption{External zero-gradient adaptation and surgical unlearning architecture. The frozen policy (\texttt{Go2} PPO, \texttt{G1} 29-DoF PPO, or 450M \texttt{SmolVLA}) requires zero weight updates. A fast spinal reflex runs in parallel with a compact atomic factor archive ($3.22\,\mathrm{KiB}$/set in packed \texttt{fp32}; $3.09\,\mathrm{KiB}$ for Panda \texttt{float64}), arbitrated via Schmitt hysteresis $\gamma$ and monitored by a gait-whitened GLRT plus a Kawato feedback-opposition self-auditor.}
+  \label{fig:arch}
+\end{figure*}
+
+\section{Related Work and Positioning}
+Table~\ref{tab:positioning} positions our external wrapper relative to existing paradigms. Online RL fine-tuning modifies backbone weights and demands replay or GPU memory. Single-model \texttt{FF-RLS} adapts rapidly but overwrites past regimes. Interacting multiple model filters (\texttt{IMM-4})~\cite{blom1988imm} maintain a fixed small bank without dynamic deletion. Recent test-time context adapters such as \texttt{RoboAda}~\cite{zhang2026roboada} condition on proprioceptive history encoders (in our \texttt{G1} benchmark we compare fairly against a simplified online $12\mathrm{D}{+}6\mathrm{D}$ bilinear RLS variant without an offline-pretrained encoder). World-model and VLA families ($\pi_{0.5}$~\cite{pi2025pi05}, \texttt{V-JEPA~2}~\cite{assran2025vjepa2}) target semantic perception and planning rather than sub-millisecond torque compensation or surgical memory deletion. Crucially, our wrapper is \emph{orthogonal} and plugs directly beneath them.
+
+\begin{table}[t]
+\centering
+\caption{Qualitative Positioning Relative to Existing Paradigms}
+\label{tab:positioning}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method Family & Frozen & Mem. & Zero-Forget & Hot-Del. \\
+\midrule
+Online Fine-Tuning & No & High & Replay req. & No \\
+\texttt{FF-RLS} & Yes & ${\sim}1$\,KB & No & No \\
+Blind \texttt{IMM-4}~\cite{blom1988imm} & Yes & ${\sim}3$--$4$\,KB & Fixed 4 & No \\
+\texttt{RoboAda}-style~\cite{zhang2026roboada} & Yes & Med. & Pretrain & No \\
+VLAs / World Models~\cite{pi2025pi05,assran2025vjepa2} & No/Post & GBs & Visual plan & No \\
+\textbf{Ours (Plugin + Auditor)} & \textbf{Yes} & \textbf{3.2\,KiB} & \textbf{Yes} & \textbf{${<}0.04$\,ms} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Method}
+
+\subsection{Dual-Timescale Parallel Residual Architecture}
+As illustrated in Fig.~\ref{fig:arch}, given a frozen policy outputting nominal joint targets $q_{\mathrm{tgt}}$ (locomotion) or nominal operational-space torques $\tau_{\mathrm{nom}}$ (manipulation), our plugin adds a bounded feedforward residual torque $\tau_{\mathrm{ff}}$ derived solely from observable proprioception.
+
+\textbf{Legged locomotion (\texttt{Go2} and \texttt{G1}, $4$ groups $\times 3$\,DoF).}
+For each group $g \in \{0,1,2,3\}$ (four legs on \texttt{Go2}; left/right hip and left/right knee-ankle on 29-DoF \texttt{G1}), the feature vector is
+\begin{equation}
+  \phi_g = [\,q_{\mathrm{tgt},g},\; q_g,\; 0.1\,\dot{q}_g,\; p_{\mathrm{grav},xy},\; 1\,] \in \mathbb{R}^{12},
+\end{equation}
+yielding $\tau_{\mathrm{ff},g} = \mathrm{clip}\!\bigl((\phi_g^\top W_g)/s_y,\; -0.9\,\tau_{\mathrm{cap},g},\; 0.9\,\tau_{\mathrm{cap},g}\bigr)$.
+
+\textbf{7-DoF Franka Panda (\texttt{LIBERO} / \texttt{robosuite} OSC).}
+Inside \texttt{OSC.run\_controller()} ($\Delta t {=} 2\,\mathrm{ms}$), we use the compact basis
+\begin{equation}
+  \phi_{\mathrm{p}} = \bigl[\,1,\; \tau_{\mathrm{nom},0:4}/30,\; \tau_{\mathrm{nom},4:7}/12,\; \dot{q}_1/2,\; \dot{q}_3/2,\; \sin(q_1)\,\bigr] \in \mathbb{R}^{11},
+\end{equation}
+and causal inverse-dynamics residuals from the prior substep:
+\begin{equation}
+\begin{aligned}
+  \hat{\ddot{q}} &= \mathrm{clip}\!\left(\frac{\dot{q}_t - \dot{q}_{t-1}}{\Delta t}, -120, 120\right), \\
+  e_{\mathrm{dyn}} &= \tau_{\mathrm{nom},t-1} - \bigl(M_{t-1}\hat{\ddot{q}} + c_{t-1}\bigr).
+\end{aligned}
+\end{equation}
+Deadzone-gated RLS updates ($\|e_{\mathrm{dyn}}\|_2 > 1.2\,d_{R_0}$) freeze $(W,P)$ inside the calibrated nominal deadband $d_{R_0}$, eliminating 500\,Hz windup.
+
+\textbf{Schmitt-Hysteresis Blending.}
+A fast spinal reflex $W_{\mathrm{reflex}}$ (\texttt{FF-RLS} or \texttt{IMM-4}) operates in parallel with a sparse non-forgetting atomic archive $W_{\mathrm{arch}} = \sum_i \alpha_i W_i + W_{\mathrm{cross}}$ (with NNLS coefficients $\alpha_i$):
+\begin{equation}
+  W_u = (1 - \gamma)\,W_{\mathrm{arch}} + \gamma\,W_{\mathrm{reflex}}, \qquad \gamma \leftarrow 0.90\,\gamma + 0.10\,\gamma_{\mathrm{tgt}}.
+\end{equation}
+The binary target $\gamma_{\mathrm{tgt}}$ switches to $1$ when smoothed archive error $e_{\mathrm{arch}} > 1.32\,e_{\mathrm{reflex}}$ for $6$ steps, and back to $0$ when $e_{\mathrm{arch}} \le 1.08\,e_{\mathrm{reflex}}$ or $e_{\mathrm{arch}} < 0.022$ for $4$ steps.
+
+\textbf{Memory Footprint.}
+In packed \texttt{fp32} deployment for legged groups, each factor stores $F \in \mathbb{R}^{12\times 3}$ ($144\,\mathrm{B}$), $P \in \mathbb{R}^{12\times 12}$ ($576\,\mathrm{B}$), and polarity/header fields ($36{+}24{+}40{+}4{=}104\,\mathrm{B}$), totaling $824\,\mathrm{B}$/factor/group ($4{\times}824{=}3{,}296\,\mathrm{B} = 3.22\,\mathrm{KiB}$ per factor set; runtime Python computes in \texttt{float64}). For Panda ($11{\to}7$ \texttt{float64}), each leaf occupies $(11{\times}7{+}11{\times}11){\times}8 = 1{,}584\,\mathrm{B}$ ($3{,}168\,\mathrm{B} = 3.09\,\mathrm{KiB}$ for two live leaves).
+
+\subsection{Gait-Phase AR(1) Pre-Whitened GLRT and Impulse Gate}
+Legged torque residuals are periodic and autocorrelated. We partition residuals into four gait-phase slots using native contact normal force $F_{n,g}$ and knee/calf velocity:
+\begin{equation}
+  b = 2\,\mathbb{I}[F_{n,g} > 15\,\mathrm{N}] + \mathbb{I}[\dot{q}_{\mathrm{knee/calf},g} \ge 0] \in \{0,1,2,3\}.
+\end{equation}
+Subtracting slot means $\mu_4[g,b]$ and applying causal AR(1) pre-whitening feeds a 4-group joint CUSUM/GLRT~\cite{page1954cusum} thresholded by a data-independent $\mathcal{N}(0,1)$ Monte Carlo Bonferroni bound ($K{=}40$ directions, family-wise $\alpha{\le}0.05$), yielding $h_{\mathrm{fast}}{=}9.30$ on \texttt{Go2} (vs.\ unwhitened $h_{\mathrm{raw}}{=}8.07$); the Panda torque plugin uses $T{=}12, K{=}7, \delta{=}0.80, \alpha{=}0.05 \Rightarrow h_{\mathrm{cusum}}{=}4.07$.
+
+For bipedal \texttt{Unitree G1} under $60\,\mathrm{N}$ shoves, we augment the detector with a strictly $R_0$-calibrated \emph{acute impulse-derivative recovery gate} (\texttt{dw\_thr}${=}0.5513$, \texttt{dt\_thr}${=}0.0160$, $K_{\mathrm{hold}}{=}14$ steps, $n_{\mathrm{quiet}}{=}2$) that pauses GLRT accumulation only during transient angular-velocity/tilt spikes---never suppressing sustained lean. A catastrophic residual bypass ($\mathrm{median}(\|e_p\|, 12) > 6.88\,\mathrm{Nm}$) overrides the holdoff whenever sustained torque error stays severe.
+
+\subsection{Autonomous Kawato Feedback-Opposition Self-Auditor}
+Following Kawato feedback-error learning~\cite{kawato1990feedback}, we evaluate each opaque recalled slot without any \texttt{bad\_id} hint via cosine alignment against both feedback error $e_p$ and the live reflex output $\tau_{\mathrm{live}}$:
+\begin{equation}
+  \cos_{\mathrm{ep}} = \frac{\langle \tau_{\mathrm{cand}},\, e_p\rangle}{\|\tau_{\mathrm{cand}}\|_2\,\|e_p\|_2}, \qquad
+  \cos_{\mathrm{live}} = \frac{\langle \tau_{\mathrm{cand}},\, \tau_{\mathrm{live}}\rangle}{\|\tau_{\mathrm{cand}}\|_2\,\|\tau_{\mathrm{live}}\|_2}.
+\end{equation}
+On \texttt{G1} (legacy \texttt{Exam~4}), 3 consecutive steps with mean $\cos_{\mathrm{ep}} < -0.35$ and $\|e_p\|_2 > 10\,\mathrm{Nm}$ trigger \textsc{TombstoneDeleted} (zeroing and logically isolating only the flagged slot, ensuring $0.0$ sibling weight damage). Under our unified \emph{dual-signal} audit (\texttt{SmolVLA} \texttt{Group~d} and \texttt{G1} \texttt{Rule~2}), severe poisoning is separated from benign regime mismatch:
+\begin{itemize}
+  \item \textsc{TombstoneDeleted}: severe feedback opposition ($\|e\| > \max(12, 4d_{R_0})$ on Panda or $>10\,\mathrm{Nm}$ on \texttt{G1}, $\cos_{\mathrm{ep}} < -0.55$, and $\cos_{\mathrm{live}} < -0.35$ or large $\|e\|$).
+  \item \textsc{DownweightKeep}: non-poisonous mismatch ($\|y_{\mathrm{tgt}}{-}\tau_{\mathrm{cand}}\| > 1.35\,\|y_{\mathrm{tgt}}{-}\tau_{\mathrm{live}}\|$ over persistence window); the slot is preserved intact (\texttt{deleted=False}) and control falls back cleanly.
+\end{itemize}
+
+\subsection{MuJoCo 4.2 State-Preservation Fix}
+Calling \texttt{mujoco.mj\_setConst(model, data)} in \texttt{MuJoCo~4.2} resets \texttt{data.qpos} back to \texttt{model.qpos0}, causing silent mid-episode jumps of $0.85\,\mathrm{rad}$ (\texttt{Arm3}), $0.9667$ (\texttt{Tabletop}), and $1.6062\,\mathrm{m}$ (\texttt{Go2}). Our wrapper \texttt{mj\_set\_const\_safe()} snapshots and restores $(q_{\mathrm{pos}}, q_{\mathrm{vel}}, \mathrm{ctrl}, x_{\mathrm{frc}}, t, \mathrm{act}, q_{\mathrm{acc,warm}})$ and asserts $\max|\Delta q_{\mathrm{pos}}|{=}0.0$ and $\max|\Delta q_{\mathrm{vel}}|{=}0.0$ on every regime mutation.
+
+\section{Experiments}
+
+\subsection{Five-Platform Evaluation Setup}
+Table~\ref{tab:platforms} summarizes the five platforms. All \texttt{MuJoCo~4.2} locomotion models come from \texttt{mujoco\_menagerie}~\cite{mujocomenagerie2022} with frozen exported PPO ONNX weights. For \texttt{LIBERO}~\cite{liu2023libero}, we run the official fine-tuned \texttt{lerobot/smolvla\_libero} checkpoint~\cite{shukor2025smolvla} ($450{,}046{,}176$ parameters, \texttt{requires\_grad=False}, \texttt{float32}, $1{,}825.5\,\mathrm{MB}$ model / $1{,}871.5\,\mathrm{MB}$ peak VRAM on an \texttt{RTX~2080~Ti~sm\_75}) using Python~3.12.16, PyTorch~2.15.0+cu132, transformers~5.22.2, lerobot~0.7.1, robosuite~1.4.0, and MuJoCo~3.3.2.
+
+\begin{table}[t]
+\centering
+\caption{Five-Platform Zero-Weight-Modification Benchmark Matrix}
+\label{tab:platforms}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllc}
+\toprule
+Platform & Frozen Backbone & Engine & Plugin Size \\
+\midrule
+\texttt{Arm3} (3-DoF) & PD nominal & MuJoCo 4.2 & $824$\,B/fac. \\
+\texttt{Tabletop} push & PD + P-CBF & MuJoCo 4.2 & $824$\,B/fac. \\
+\texttt{Unitree Go2} & PPO ONNX & MuJoCo 4.2 & $3{,}296$\,B/set \\
+\texttt{Unitree G1} (29-DoF) & PPO ONNX & MuJoCo 4.2 & $3{,}296$\,B/set \\
+\texttt{Franka} (\texttt{LIBERO}) & \texttt{SmolVLA} 450M & robosuite 1.4 & $3{,}168$\,B (2-leaf) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Manipulator Sanity Checks (\texttt{Arm3} and \texttt{Tabletop})}
+On \texttt{Arm3} under SAFE switching, \texttt{FF-RLS} forgets nominal dynamics severely on return to $R_0$ (\texttt{Ex1}: $0.9578$; \texttt{Ex2}: $1.1209$), whereas \textsc{GLRT-Dual} preserves exact return accuracy (\texttt{Ex1}: $0.0223$, $3.2$ branches; \texttt{Ex2}: $0.0347$, $3.1$ branches; frozen baseline: $0.0331/0.0899$). Both $15\%$ micro-load ($R_5$) and $15\%$ micro-wear ($R_6$) achieve $30/30$ detection with $0$ pre-shift false alarms (median delay $124.0$ steps).
+
+On \texttt{Tabletop} \texttt{MidSwitch} obstacle passage ($10$ seeds), \texttt{PD~(no CBF)} and \texttt{Factor+Fixed-CBF} both achieve $0/10$ ($10$ collisions), whereas \textsc{Factor-Dual+P-CBF} achieves $10/10$ ($0$ collisions, $0$ stalls). Under unseen scaled extrapolation ($C_4$), \textsc{Factor-Dual} ($5.2$ factors) attains $0.5202$ (vs.\ \texttt{HardLeaf} $0.5966$, \texttt{IMM-4} $1.3138$, \texttt{FF-RLS} $1.6116$) and $R_0$ return $0.0526$ (vs.\ \texttt{FF-RLS} $1.5348$). Honestly, on $C_3$ triple composition \textsc{Factor-Dual} scores $0.7235$, trailing \texttt{HardLeaf} ($0.4903$) and \texttt{IMM-4} ($0.5010$).
+
+\subsection{Quadruped \texttt{Unitree Go2} Frozen PPO ONNX}
+Across $10$ regimes $\times 10$ seeds (\texttt{Step~57}), total survival is \texttt{Raw} $37/100$, \texttt{Factor} $75/100$, \texttt{FF-RLS} $80/100$, \textsc{DualFF-smooth} $86/100$, \textsc{DualIMM-smooth} $86/100$, and \texttt{IMM-4} $87/100$. On extreme single-mode collapses, \textsc{DualFF} dominates: \texttt{F1b\_ExtremeHeavy\_15} yields $10/10$ vs.\ \texttt{FF-RLS} $3/10$ and \texttt{Raw} $0/10$; \texttt{C3mw\_H6\_RF55\_I20} yields $10/10$ vs.\ \texttt{Factor} $0/10$ and \texttt{IMM-4} $8/10$ (\texttt{C3mw\_Ext} hits $0/10$ across all methods).
+
+With friction-circle limiting (\texttt{Exam~2}, $10$ seeds/regime), \textsc{DualIMM-FC-smooth} reaches $10/10$ on both \texttt{R0\_Nominal} ($3.688\,\mathrm{m}$ vs.\ \texttt{Raw} $0/10$) and \texttt{C1m\_H6\_RF60} ($0$ collisions, $0$ falls vs.\ \texttt{Raw} $0/10$, \texttt{DualIMM} no-FC $5/10$, \texttt{IMM-4} $6/10$, \texttt{FF-RLS} $8/10$). On icy \texttt{C2m\_H6\_I18} ($\mu{=}0.18$), all controllers record $0/10$ clean passage due to lateral traction limits, though \textsc{DualIMM-FC-smooth} raises reach from $0.759\,\mathrm{m}$ ($10$ falls) to $3.291\,\mathrm{m}$ ($0$ falls, grazing contact). Under $35\,\mathrm{N}$ $S_3$ shoves ($30$ seeds, Fig.~\ref{fig:shove}a), \textsc{GaitAR1-Fast} cuts false splits from $0\%/43.3\%/93.3\%$ to \textbf{$0\%/0\%/3.3\%$} ($fp_{\mathrm{pre}}{=}0$). On \texttt{Exam~1B} (8 short 140-step segments), we note a transparent trade-off: \texttt{FF-RLS} survives $5/10$ ($R_{0,2}$ RMSE $0.0674$) vs.\ \textsc{DualFF-online} $3/10$ ($0.1348$) and \texttt{IMM-4} $2/10$ ($0.1441$). Hot-deletion (\texttt{Exam~4}) executes in $0.0094\,\mathrm{ms}$ with $0.0$ untouched parameter damage ($75$ weights) and $0.0\,\mathrm{m}$ live distance delta ($1.826\,\mathrm{m}$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_g1_ex1b_obs.pdf}
+  \caption{29-DoF \texttt{Unitree G1} evaluation (\texttt{Step~65}). (a) \texttt{Exam~1B} ($W_0$-only 6-segment switching, $N{=}8$): \textsc{DualFF-online} achieves $8/8$ survival with stable recall RMSE across repeats, while \texttt{FF-RLS} ($0/8$) and simplified \texttt{RoboAda}-style ($0/8$) collapse. (b) \texttt{Exam~2} gentle yaw-heading obstacle avoidance ($v_y{=}0$, $N{=}10$/regime): \textsc{DualFF+CBF} achieves $29/30$ vs.\ \texttt{Raw} $0/30$.}
+  \label{fig:g1}
+\end{figure*}
+
+\subsection{29-DoF Humanoid \texttt{Unitree G1} Frozen PPO ONNX}
+\textbf{Continual Switching (\texttt{Exam~1B}) and Obstacle Avoidance (\texttt{Exam~2}).}
+Fig.~\ref{fig:g1} and Table~\ref{tab:g1ex1b} show that on the 6-segment $W_0$-only switching benchmark ($8$ seeds), \textsc{DualFF-online} survives \textbf{$8/8$ ($100\%$)} (mean $2.62$ commits, $5.88$ recalls, $11.62$ triggers), reducing $F_{2,2}$ first-25-step RMSE to $0.0622$ vs.\ \texttt{IMM-4} ($5/8$, $0.2183$), \texttt{FF-RLS} ($0/8$, $0.3253$), and simplified \texttt{RoboAda}-style ($0/8$, all fell before $F_{2,2}$). In gentle yaw-heading obstacle avoidance ($v_y{=}0$, $30$ total episodes), \textsc{DualFF+CBF} and \textsc{DualIMM+CBF} both reach \textbf{$29/30$ ($96.7\%$)} (\texttt{R0}: $10/10$, \texttt{C1m}: $9/10$, \texttt{C2m} $\mu{=}0.18$: $10/10$), far surpassing \texttt{Raw} ($0/30$), \texttt{FF-RLS+CBF} ($21/30$; \texttt{R0} $1/10$), and \texttt{IMM-4+CBF} ($19/30$; \texttt{R0} $1/10$).
+
+\begin{table}[t]
+\centering
+\caption{\texttt{Unitree G1} \texttt{Exam~1B} First-25-Step RMSE ($N{=}8$ Seeds)}
+\label{tab:g1ex1b}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Surv. & $R_{0,1}$ & $F_{1,1}$ & $F_{2,1}$ & $R_{0,2}$ & $F_{1,2}$ & $F_{2,2}$ \\
+\midrule
+\texttt{FF-RLS} & 0/8 & .0321 & .0567 & .0891 & .1416 & .1224 & .3253 \\
+\texttt{RoboAda}-style & 0/8 & .0315 & .0583 & .0933 & .2622 & .1368 & fell \\
+\texttt{IMM-4} & 5/8 & .0326 & .0572 & .0863 & .1124 & .0529 & .2183 \\
+\textbf{\textsc{DualFF} (Ours)} & \textbf{8/8} & .0322 & \textbf{.0549} & .0885 & \textbf{.0839} & \textbf{.0478} & \textbf{.0622} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Shove Suppression and Sensitivity (\texttt{Exam~3}).}
+As plotted in Fig.~\ref{fig:shove}, adding the strictly $R_0$-calibrated impulse gate drops \texttt{G1} $60\,\mathrm{N}$ shove false splits from $0\%/96.7\%/100\%$ (\texttt{Raw4}) and $0\%/33.3\%/96.7\%$ (ungated) to \textbf{$0\%/6.7\%/60.0\%$} ($0/30, 2/30, 18/30$; $fp_{\mathrm{pre}}{=}0$). Sustained fault sensitivity stays sharp ($0/30$ at $0\%$, $\pm5\%$, $\pm10\%$; \textbf{$30/30$} at $+15\%$ [med.\ $84.0$], $-15\%$ [$38.0$], $-25\%$ [$9.0$], $-45\%$ [$8.0$], and $-60\%$ [$9.0$]; $27/30$ at $+25\%$; $29/30$ at $+15\,\mathrm{kg}$ $F_1$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_shove_sensitivity.pdf}
+  \caption{Shove false-split suppression and fault sensitivity ($N{=}30$ seeds, $fp_{\mathrm{pre}}{=}0$). (a) \texttt{Go2} \textsc{GaitAR1-Fast} cuts $35\,\mathrm{N}$ $20\%$-rate false splits from $93.3\%$ to $3.3\%$; \texttt{G1} gated \textsc{BipedAR1-Fast} cuts $60\,\mathrm{N}$ $5\%$-rate false splits from $33.3\%$ to $6.7\%$ (residual $60\%$ at $20\%$ rate disclosed in Section~\ref{sec:limits}). (b) Gated \texttt{G1} preserves $100\%$ detection at $\pm15\%$ sustained load and actuator-wear faults.}
+  \label{fig:shove}
+\end{figure*}
+
+\textbf{Autonomous Poison Deletion and Cross-Regime Controls (\texttt{Exam~4}).}
+In the locked \texttt{step65} benchmark (poison randomly placed in slot $\{1,2,3\}$, zero \texttt{bad\_id}), \textsc{SelfAuditor} achieves $10/10$ exact hits, $0/10$ clean false deletes, $0.032\,\mathrm{ms}$ 4-group deletion latency, $0.0$ sibling damage, and live walking survival recovery from $0/10{\to}8/10$. Table~\ref{tab:g1nc} reports our standalone $4{\times}2$ cross-regime negative-control benchmark ($10$ seeds $9300$--$9309$, recall at $k{=}12$, causal reflex gate updating \texttt{live\_reflex} only when $\cos_{\mathrm{ep}}{\ge}-0.25$). Condition~(D) (\texttt{F2} recalled under \texttt{F1}) produces negative $\cos_{\mathrm{ep}}$ median $-0.503$ (min $-0.961$), proving that cosine sign \emph{alone} would falsely delete legal memory. Jointly gating on $\|e_p\|$ and $\cos_{\mathrm{live}}$ eliminates false deletions completely (\textbf{$0/30$} across B/C/D) while deleting $10/10$ poisoned slots in $0.02178\,\mathrm{ms}$ (\texttt{Rule~2}, $0.0$ damage, $10/10$ survival).
+
+\begin{table}[t]
+\centering
+\caption{\texttt{G1} $4{\times}2$ Cross-Regime Unlearning Controls ($N{=}10$)}
+\label{tab:g1nc}
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Condition & Rule 1 (D/W/S) & Rule 2 (D/W/S) & Med.\ ($c_{\mathrm{ep}}/\|e\|/c_{\mathrm{live}}$) \\
+\midrule
+(A) Poison $-2.2{\times}F_2$ & 10/0/10 & \textbf{10/0/10} (.022\,ms) & $-.711/10.5/-.325$ \\
+(B) Clean $F_2$ in $F_2$ & 0/0/10 & 0/0/10 & $+.205/4.15/+.978$ \\
+(C) $F_1$ in $F_2$ & 0/0/10 & \textbf{0/10/9} (st.\,57) & $+.083/8.36/+.726$ \\
+(D) $F_2$ in $F_1$ & 0/0/10 & 0/0/10 & $-.503/5.13/+.806$ \\
+\bottomrule
+\end{tabular}}
+\vspace{1pt}
+{\footnotesize D/W/S = \textsc{TombstoneDeleted} / \textsc{DownweightKeep} / Survived.}
+\end{table}
+
+\subsection{Cross-Paradigm Validation: Frozen \texttt{SmolVLA} on \texttt{LIBERO}}
+We attach \texttt{DualFFPandaPlugin} ($3{,}168\,\mathrm{B}$, $2$ leaves) beneath a 100\% frozen \texttt{lerobot/smolvla\_libero} checkpoint on \texttt{LIBERO}~\cite{liu2023libero} (unsupervised calibration on disjoint seeds $[90,91]$: $\mu_{R_0}{=}0.0193\,\mathrm{Nm}$, $\sigma_{R_0}{=}0.2142\,\mathrm{Nm}$, $d_{R_0}{=}0.8761\,\mathrm{Nm}$; evaluation on paired seeds $[100,101,102]$, $n{=}5$ for Group~\texttt{d}). A recalibrated layout-agnostic per-episode sliding EMA visual sentinel ($\alpha_{\mathrm{ema}}{=}0.80$, frozen during holds, flushing the VLA action queue via \texttt{pol.reset()} on recovery) monitors RGB anomalies with zero extra VRAM. Table~\ref{tab:smolvla} and Fig.~\ref{fig:smolvla} summarize all four paired groups.
+
+\begin{table}[t]
+\centering
+\caption{Frozen \texttt{lerobot/smolvla\_libero} + Plugin on \texttt{LIBERO}}
+\label{tab:smolvla}
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Group & Pure / No-Aud. & + Ours (Frozen) & Key Metric \\
+\midrule
+(a) Nominal $R_0$ (15) & 14/15 (93.3\%) & \textbf{15/15 (100\%)} & FPR 0.238\%, vis 0/15 \\
+(b1) \texttt{OOD1} (9) & 2/9 (22.2\%) & \textbf{6/9 (66.7\%)} & 0.031\,ms/substep \\
+(b2) \texttt{OOD2} (3) & 0/3 (0.0\%) & \textbf{3/3 (100\%)} & 240$\to$74 steps \\
+(b3) \texttt{OOD3}* (3) & 1/3 (33.3\%) & 0/3 (0.0\%) & $0.58{\times}$ sat.\ limit \\
+(c1) Lights 20--45 & 2/3 (25 blind) & \textbf{3/3 (0 blind)} & det.\ 3/3 (3.11\,ms) \\
+(c2) Occ.\ 20--45 & 3/3 (25 blind) & \textbf{3/3 (2 blind)} & 2-fr.\ hold $\to$ st.\,22 \\
+(c3) Rem.\ bowl* & 0/3 (219 blind) & 0/3 (219 blind) & det.\ 0/3 (limit) \\
+(d1) Poison ($n{=}5$) & 0/5 (0.0\%) & \textbf{5/5 (100\%)} & 0.0028\,ms, dmg 0.0 \\
+(d2a) Benign ($n{=}5$) & --- & \textbf{5/5 (100\%)} & DW 5/5, 0/5 del. \\
+(d2b) 2f flk./occ. & --- & \textbf{3/3 / 3/3} & 0 halt, 0 soft al. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Torque adaptation lifts \texttt{OOD1} ($\mu{\times}0.20$, $+2\,\mathrm{kg}$, $(0,12,-14)\,\mathrm{N}$) from $2/9{\to}6/9$ and \texttt{OOD2} ($+2\,\mathrm{kg}$, $(0,15,-18)\,\mathrm{N}$) from $0/3{\to}3/3$ while keeping nominal overhead at $3.858\,\mathrm{ms}$/VLA step ($0.852\,\mathrm{ms}$ torque + $3.006\,\mathrm{ms}$ CPU visual check) and zero visual false alerts ($0/15$, down from $13/15$ under an initial 2-seed layout prototype; \texttt{pre\_sabotage\_alerts}${=}0$ across all \texttt{C1--C3}/\texttt{d2b}). On \texttt{d1}/\texttt{d2a}, the dual-signal auditor deletes $5/5$ poisoned slots ($\cos_{\mathrm{ep}} \in [-0.998,-0.996]$) in $0.00283\,\mathrm{ms}$ and preserves $5/5$ benign under-scaled factors ($0.65{\times}W_{\mathrm{ood}}{+}J_0$ offset, $\cos_{\mathrm{ep}} \in [+0.144,+0.291]$) via \textsc{DownweightKeep}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_smolvla_and_unlearning.pdf}
+  \caption{(a) Paired success rates for 100\% frozen \texttt{lerobot/smolvla\_libero} (450M params, \texttt{float32}) on \texttt{LIBERO} (* denotes honest hardware-saturation or small-object-delta limits). (b) Per-episode median signal separation on the \texttt{G1} $4{\times}2$ cross-regime audit ($N{=}40$): Condition~(D) falls below $\cos_{\mathrm{ep}}{=}-0.35$ yet remains below $\|e_p\|{=}10\,\mathrm{Nm}$, confirming why multi-signal gating eliminates false deletions.}
+  \label{fig:smolvla}
+\end{figure*}
+
+\section{Discussion: Companion High-Level Extension}
+While this paper restricts its core claims to low-level $\sim$3.3\,KB torque adaptation and unlearning, the same statistical-boundary and ${<}1\,\mathrm{ms}$ tombstone primitives lift cleanly to high-level VLM task memory. In companion \texttt{AI2-THOR~5.0} evaluations (\texttt{Qwen3-VL-4B-Instruct fp16} + \texttt{DINOv2-small}), sentinel gating lowered steady-state VLM wakes to $0.85\%$ ($2/234$) vs.\ $4.70\%$ for a calibrated cosine gate with $0.0007\,\mathrm{ms}$ memory tombstoning and $0/3$ false deletes across darkness, cross-room, and occlusion controls. A photorealistic Unreal Engine~5.9 coffee-shop integration serves separately as a qualitative demonstration artifact.
+
+\section{Limitations}
+\label{sec:limits}
+\begin{enumerate}
+  \item \emph{Friction and Actuator Saturation Ceilings:} On \texttt{Go2} \texttt{C2m} ($\mu{=}0.18$), friction-circle limiting eliminates falls ($0/10$) yet grazing collisions persist ($10/10$); \texttt{Go2 C3mw\_Ext} ($0/10$) and \texttt{SmolVLA OOD3} ($0.58{\times}$ fade $+2\,\mathrm{kg}$: $0/3$ vs.\ $1/3$, ceiling $46.4\,\mathrm{Nm}$) reflect hard physical torque limits.
+  \item \emph{Quadruped Short-Cycle Trade-Off:} On \texttt{Go2 Exam~1B}, \texttt{FF-RLS} achieves $5/10$ cycle survival vs.\ \textsc{DualFF} $3/10$, trading away extreme \texttt{F1b} survival ($3/10$ vs.\ $10/10$) and \texttt{G1} multi-round stability ($0/8$ vs.\ $8/8$).
+  \item \emph{Residual Bipedal $60\,\mathrm{N}$ False Splits:} The $R_0$ impulse gate lowers \texttt{G1} $5\%$ shove splits from $33.3\%{\to}6.7\%$, slightly above $5\%$, while $20\%$ high-rate shoves retain $60.0\%$ false splits.
+  \item \emph{Visual Small-Object Blind Spot (\texttt{C3}) and \texttt{Rule~2} Transition:} Eliminating layout-overfit false alerts honestly reveals that frame-delta statistics cannot detect silent removal of a small off-center bowl (\texttt{C3}: $0/3$); object-centric semantic tracking is required. On \texttt{G1} Condition~(C), \texttt{Rule~2} suffered $1/10$ fall ($9/10$ vs.\ \texttt{Rule~1} $10/10$); on \texttt{LIBERO d2a}, our benign factor tests an under-scaled same-task offset rather than an unrelated manipulation task. Also, \texttt{Tabletop C3} ($0.7235$) trails \texttt{HardLeaf} ($0.4903$).
+  \item \emph{Sim-to-Real Gap:} All experiments run in physics simulation (\texttt{MuJoCo~4.2} and \texttt{3.3.2}). Physical \texttt{Unitree Go2}/\texttt{G1} (\texttt{unitree\_sdk2}) and \texttt{Franka} deployment must validate current-loop latency, encoder bias, real noise floors in $d_{R_0}$, and wireless jitter.
+\end{enumerate}
+
+\section{Conclusion}
+We demonstrated that a single zero-gradient $\sim$3.3\,KB external plugin---combining dual-timescale residual control, contact-gated AR(1) shift detection with acute impulse gating, and autonomous Kawato feedback-opposition unlearning---protects arbitrary frozen policies across manipulators, a quadruped, a 29-DoF humanoid, and a 450M-parameter open-source VLA without modifying a single pretrained weight. All data logs and reproduction scripts are structured for direct independent audit. Future work focuses on physical hardware validation via \texttt{unitree\_sdk2} and real \texttt{Franka} arms, alongside object-centric tracking for silent visual target disappearance.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
